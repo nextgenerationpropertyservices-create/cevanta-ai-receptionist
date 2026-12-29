@@ -1,0 +1,19 @@
+# Agent handoff
+- Task ID: CEV-HOME-INSPECT-190A
+- Work completed: Home inspection vertical on the existing receptionist pipeline: industry template with starter services, 19 intake fields, call script generator, Retell extraction fields, Make mapping, office notification template, onboarding questionnaire, ten fictional calls and their tests. Start with `docs/verticals/home-inspection/README.md`.
+- Files changed: New files under `src/lib/verticals/home-inspection/`, `docs/verticals/home-inspection/` and `tests/`. Existing files: `src/lib/client-onboarding-blueprint.ts` (one import, one list entry) and `vercel.json` (turns off automatic deploys for this branch only).
+- Database changes: None.
+- API or contract changes: `CLIENT_INDUSTRY_TEMPLATES` has one more entry, placed before the general fallback. The bridge route and RPC are unchanged.
+- Verification commands and results, on `main` at `26e640c` plus this change:
+  - `pnpm typecheck`, `pnpm lint`, `pnpm agents:validate` and `pnpm build`: pass.
+  - Embedded database suites (foundation, intake, jobs, appointments, onboarding, onboarding commands, provisioning, managed clients, Retell lead): all nine pass.
+  - `pnpm test`: baseline 882 of 882. With this change, one full run of 943 had one failure, in a new test. After the fix, the three new files were re-run and pass 61 of 61. The full suite was not repeated after that fix.
+- Verification on the production commit `4790d4f` plus this change: applies cleanly. Type check, lint, build and the 61 new tests pass. Six tests in `tests/managed-clients.test.ts` and the `test:retell:lead:db` suite fail there, and they fail the same way without this change.
+- Known limitations: No live Retell call, Make run or hosted database was used. Script tests check the text, not how the voice agent behaves. The Make expressions were checked by a small evaluator in the tests, not by Make. No restoration template exists in this repository, so restoration was verified only as "still gets the general template". Restoration, HVAC or other setup held only in Retell or Make was not inspected.
+- Risks:
+  - `main` is behind production. Deploying `main` would roll production back.
+  - The active Make receiver reads `HVAC Problem`, so a home inspection agent pointed at it would lose its details.
+  - Existing workspaces whose trade contains "home inspect" or "house inspect" will show the new template. Saved services are not replaced.
+- Review requests: Quinn: tenant isolation test, caller details kept out of the notification subject, and refusal wording in the script. Atlas: the new entry in the shared template list. No specialist review has happened yet.
+- Rollback notes: Revert the commit. No data or provider state to undo.
+- Exact next action: Quinn and Atlas review. Morgan then decides which branch this should land on.
