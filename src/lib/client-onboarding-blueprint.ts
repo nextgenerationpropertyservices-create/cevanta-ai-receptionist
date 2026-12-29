@@ -1,3 +1,5 @@
+import { HOME_INSPECTION_TEMPLATE } from "@/lib/verticals/home-inspection/config";
+
 export type ClientIndustryTemplate = {
   id: string;
   label: string;
@@ -58,6 +60,7 @@ export const CLIENT_INDUSTRY_TEMPLATES: ClientIndustryTemplate[] = [
     escalationFocus: ["active interior leak", "storm damage", "unsafe structural concern", "commercial property exposure"],
     neverPromise: ["insurance coverage", "exact pricing", "same-day tarp or repair", "warranty approval", "emergency dispatch"],
   },
+  HOME_INSPECTION_TEMPLATE,
   {
     id: "general-trade",
     label: "General trade service",
